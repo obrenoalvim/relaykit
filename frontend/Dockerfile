@@ -3,7 +3,7 @@ FROM node:22-alpine AS build
 WORKDIR /app
 COPY frontend ./frontend
 WORKDIR /app/frontend
-RUN npm install --no-audit --no-fund
+RUN npx -y npm@11 install --no-audit --no-fund
 ARG NEXT_PUBLIC_GATEWAY_URL=http://localhost:4000
 ENV NEXT_PUBLIC_GATEWAY_URL=$NEXT_PUBLIC_GATEWAY_URL
 RUN npm run build
