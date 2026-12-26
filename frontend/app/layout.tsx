@@ -15,7 +15,7 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: 'RelayKit — microservices control room',
+  title: 'RelayKit: microservices control room',
   description: 'A gateway relays text to three specialist services and shows the pipeline live.',
 };
 

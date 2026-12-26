@@ -22,7 +22,7 @@ export function countSentences(text: string): number {
 }
 
 export function countSyllables(word: string): number {
-  const normalized = word.toLowerCase().replace(/[^a-z]/g, '');
+  const normalized = word.toLowerCase().normalize('NFD').replace(/[^a-z]/g, '');
   if (normalized.length === 0) return 0;
   if (normalized.length <= 3) return 1;
 

@@ -63,4 +63,14 @@ describe('gateway HTTP API', () => {
     expect(res.body.gateway).toBe('ok');
     expect(res.body.specialists.stats.status).toBe('up');
   });
+
+  it('lets the dashboard call it from another origin', async () => {
+    const app = createApp({ specialists: [] });
+    const preflight = await request(app).options('/analyze').set('Origin', 'http://localhost:3000');
+    expect(preflight.status).toBe(204);
+    expect(preflight.headers['access-control-allow-origin']).toBe('*');
+    expect(preflight.headers['access-control-allow-headers']).toBe('content-type');
+    const health = await request(app).get('/health').set('Origin', 'http://localhost:3000');
+    expect(health.headers['access-control-allow-origin']).toBe('*');
+  });
 });

@@ -10,9 +10,9 @@ interface PipelineDiagramProps {
 }
 
 const NODE_POSITIONS: Record<PipelineNode['key'], { x: number; y: number }> = {
-  stats: { x: 520, y: 60 },
-  language: { x: 520, y: 160 },
-  keywords: { x: 520, y: 260 },
+  stats: { x: 460, y: 60 },
+  language: { x: 460, y: 160 },
+  keywords: { x: 460, y: 260 },
 };
 
 const GATEWAY_POSITION = { x: 120, y: 160 };

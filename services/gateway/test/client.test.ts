@@ -87,4 +87,16 @@ describe('postJson', () => {
       }),
     ).rejects.toThrow(RequestTimeoutError);
   });
+
+  it('times out when the body never ends', async () => {
+    const fetchImpl = (async (_url: unknown, init?: RequestInit) =>
+      new Response(
+        new ReadableStream({
+          start(controller) {
+            init?.signal?.addEventListener('abort', () => controller.error(init.signal?.reason));
+          },
+        }),
+      )) as typeof fetch;
+    await expect(postJson('http://x', {}, { timeoutMs: 20, retries: 0, fetchImpl })).rejects.toThrow('timed out');
+  });
 });

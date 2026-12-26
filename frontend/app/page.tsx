@@ -90,7 +90,7 @@ export default function Home() {
       <AnalyzeForm onSubmit={handleSubmit} pending={pending} />
 
       {error && (
-        <p className="rounded-md border border-[var(--color-danger)] px-4 py-2 text-sm text-[var(--color-danger)]">
+        <p role="alert" className="rounded-md border border-[var(--color-danger)] px-4 py-2 text-sm text-[var(--color-danger)]">
           {error}
         </p>
       )}
@@ -106,7 +106,7 @@ export default function Home() {
               <Row label="Reading time" value={formatReadingTime(data.readingTimeSeconds)} />
               <Row
                 label="Readability"
-                value={data.fleschReadingEase === null ? '—' : fleschLabel(data.fleschReadingEase)}
+                value={fleschLabel(data.fleschReadingEase)}
               />
             </dl>
           )}

@@ -37,19 +37,19 @@ export async function postJson<T>(
         body: JSON.stringify(body),
         signal: controller.signal,
       });
-      clearTimeout(timer);
 
       if (!res.ok) {
         throw new Error(`request to ${url} failed with status ${res.status}`);
       }
       return (await res.json()) as T;
     } catch (error) {
-      clearTimeout(timer);
       lastError = (error as { name?: string })?.name === 'AbortError' ? new RequestTimeoutError(url) : error;
 
       if (attempt < retries) {
         await delayImpl(retryDelayMs);
       }
+    } finally {
+      clearTimeout(timer);
     }
   }
 

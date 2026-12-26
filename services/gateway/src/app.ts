@@ -1,4 +1,4 @@
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { checkHealth, type HealthDeps } from './health.js';
 import { aggregateAnalysis, type RelayDeps } from './relay.js';
 import type { SpecialistConfig } from './registry.js';
@@ -13,6 +13,15 @@ export interface CreateAppOptions {
 
 export function createApp({ specialists, relayDeps = {}, healthDeps = {} }: CreateAppOptions) {
   const app = express();
+  // The dashboard runs on another port, so the browser needs these headers.
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.set({ 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type' });
+    if (req.method === 'OPTIONS') {
+      res.sendStatus(204);
+      return;
+    }
+    next();
+  });
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/health', async (_req: Request, res: Response) => {

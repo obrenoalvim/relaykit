@@ -22,11 +22,12 @@ export function AnalyzeForm({ onSubmit, pending }: AnalyzeFormProps) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <textarea
+        aria-label="Text to analyze"
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder={PLACEHOLDER}
         rows={5}
-        className="w-full resize-none rounded-lg border border-[var(--color-panel-border)] bg-[var(--color-panel)] p-4 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-signal-dim)] focus:outline-none"
+        className="w-full resize-none rounded-lg border border-[var(--color-panel-border)] bg-[var(--color-panel)] p-4 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-signal)] focus:outline-none"
       />
       <button
         type="submit"
