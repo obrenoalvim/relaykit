@@ -13,6 +13,26 @@ export class RequestTimeoutError extends Error {
   }
 }
 
+export class HttpError extends Error {
+  constructor(
+    url: string,
+    readonly status: number,
+  ) {
+    super(`request to ${url} failed with status ${status}`);
+    this.name = 'HttpError';
+  }
+}
+
+export function isRejectedRequest(error: unknown): boolean {
+  return (
+    error instanceof HttpError &&
+    error.status >= 400 &&
+    error.status < 500 &&
+    error.status !== 408 &&
+    error.status !== 429
+  );
+}
+
 const defaultDelay = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 export async function postJson<T>(
@@ -39,12 +59,13 @@ export async function postJson<T>(
       });
 
       if (!res.ok) {
-        throw new Error(`request to ${url} failed with status ${res.status}`);
+        throw new HttpError(url, res.status);
       }
       return (await res.json()) as T;
     } catch (error) {
       lastError = (error as { name?: string })?.name === 'AbortError' ? new RequestTimeoutError(url) : error;
 
+      if (isRejectedRequest(lastError)) break;
       if (attempt < retries) {
         await delayImpl(retryDelayMs);
       }

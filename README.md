@@ -38,7 +38,8 @@ services:
 - **keyword-service** ranks terms by frequency after stripping stopwords.
 
 The gateway calls all three in parallel, waits with a timeout, retries once
-on failure, and trips a circuit breaker per service after repeated failures.
+on failure (a 4xx other than 408 or 429 is neither retried nor counted), and
+trips a circuit breaker per service after repeated failures.
 If a specialist is unreachable, the response still returns with the other
 two results filled in and the failed one marked unavailable. The HTTP status
 reflects this: `200` when every specialist answers, `207` when one or more

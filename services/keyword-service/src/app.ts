@@ -1,4 +1,4 @@
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { extractKeywords } from './extract.js';
 
 export const SERVICE_NAME = 'keyword-service';
@@ -22,6 +22,17 @@ export function createApp() {
       return;
     }
     res.json({ keywords: extractKeywords(text, limit) });
+  });
+
+  app.use((error: { type?: string }, _req: Request, res: Response, _next: NextFunction) => {
+    if (error.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'invalid JSON body' });
+    } else if (error.type === 'entity.too.large') {
+      res.status(413).json({ error: 'body is larger than 256kb' });
+    } else {
+      console.error(error);
+      res.status(500).json({ error: 'internal error' });
+    }
   });
 
   return app;

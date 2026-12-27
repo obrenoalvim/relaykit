@@ -40,5 +40,16 @@ export function createApp({ specialists, relayDeps = {}, healthDeps = {} }: Crea
     res.status(result.status === 'degraded' ? 207 : 200).json(result);
   });
 
+  app.use((error: { type?: string }, _req: Request, res: Response, _next: NextFunction) => {
+    if (error.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'invalid JSON body' });
+    } else if (error.type === 'entity.too.large') {
+      res.status(413).json({ error: 'body is larger than 256kb' });
+    } else {
+      console.error(error);
+      res.status(500).json({ error: 'internal error' });
+    }
+  });
+
   return app;
 }
