@@ -17,6 +17,8 @@ Um gateway distribui texto para três serviços especialistas, agrega as respost
 
 [O que faz](#o-que-faz) · [Arquitetura](#arquitetura) · [Como rodar](#como-rodar) · [API](#api) · [Testes](#testes) · [Perguntas frequentes](#perguntas-frequentes)
 
+<img src=".github/social-preview.png" alt="relaykit: One gateway. Three microservices." width="860">
+
 </div>
 
 ---

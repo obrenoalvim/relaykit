@@ -17,6 +17,8 @@ A gateway fans text out to three specialist services, aggregates their answers, 
 
 [What it does](#what-it-does) · [Architecture](#architecture) · [Run it](#run-it) · [API](#api) · [Testing](#testing) · [FAQ](#faq)
 
+<img src=".github/social-preview.png" alt="relaykit: One gateway. Three microservices." width="860">
+
 </div>
 
 ---
