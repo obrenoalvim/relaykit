@@ -39,8 +39,8 @@ serviços independentes:
   stopwords.
 
 O gateway chama os três em paralelo, espera com timeout, tenta de novo uma
-vez em caso de falha, e abre um circuit breaker por serviço depois de falhas
-repetidas. Se um especialista fica inacessível, a resposta ainda volta com os
+vez em caso de falha (um 4xx diferente de 408 e 429 não é repetido nem contado),
+e abre um circuit breaker por serviço depois de falhas repetidas. Se um especialista fica inacessível, a resposta ainda volta com os
 outros dois resultados preenchidos e o que falhou marcado como indisponível.
 O status HTTP reflete isso: `200` quando todos os especialistas respondem,
 `207` quando um ou mais não respondem.

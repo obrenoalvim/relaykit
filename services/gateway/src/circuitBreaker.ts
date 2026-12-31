@@ -4,6 +4,7 @@ export interface CircuitBreakerOptions {
   failureThreshold: number;
   resetTimeoutMs: number;
   now?: (() => number) | undefined;
+  isFailure?: ((error: unknown) => boolean) | undefined;
 }
 
 export class CircuitOpenError extends Error {
@@ -17,9 +18,12 @@ export class CircuitBreaker {
   private state: CircuitState = 'closed';
   private failures = 0;
   private nextAttemptAt = 0;
+  private openings = 0;
+  private probing = false;
   private readonly failureThreshold: number;
   private readonly resetTimeoutMs: number;
   private readonly now: () => number;
+  private readonly isFailure: (error: unknown) => boolean;
 
   constructor(
     private readonly name: string,
@@ -28,6 +32,7 @@ export class CircuitBreaker {
     this.failureThreshold = options.failureThreshold;
     this.resetTimeoutMs = options.resetTimeoutMs;
     this.now = options.now ?? Date.now;
+    this.isFailure = options.isFailure ?? (() => true);
   }
 
   getState(): CircuitState {
@@ -39,17 +44,27 @@ export class CircuitBreaker {
 
   async execute<T>(fn: () => Promise<T>): Promise<T> {
     const currentState = this.getState();
-    if (currentState === 'open') {
+    const isProbe = currentState === 'half-open';
+    if (currentState === 'open' || (isProbe && this.probing)) {
       throw new CircuitOpenError(this.name);
     }
+    if (isProbe) {
+      this.probing = true;
+    }
+    const openings = this.openings;
 
     try {
       const result = await fn();
-      this.onSuccess();
+      if (openings === this.openings) this.onSuccess();
       return result;
     } catch (error) {
-      this.onFailure();
+      if (openings === this.openings) {
+        if (this.isFailure(error)) this.onFailure(isProbe);
+        else this.onSuccess();
+      }
       throw error;
+    } finally {
+      if (isProbe) this.probing = false;
     }
   }
 
@@ -58,10 +73,11 @@ export class CircuitBreaker {
     this.state = 'closed';
   }
 
-  private onFailure(): void {
+  private onFailure(isProbe: boolean): void {
     this.failures += 1;
-    if (this.failures >= this.failureThreshold) {
+    if (isProbe || this.failures >= this.failureThreshold) {
       this.state = 'open';
+      this.openings += 1;
       this.nextAttemptAt = this.now() + this.resetTimeoutMs;
     }
   }

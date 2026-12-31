@@ -1,4 +1,5 @@
 import { CircuitBreaker } from './circuitBreaker.js';
+import { isRejectedRequest } from './client.js';
 
 export interface SpecialistConfig {
   key: string;
@@ -36,7 +37,12 @@ export function buildRegistry(options: RegistryOptions = {}): SpecialistConfig[]
     ...spec,
     timeoutMs,
     retries,
-    breaker: new CircuitBreaker(spec.name, { failureThreshold, resetTimeoutMs, now: options.now }),
+    breaker: new CircuitBreaker(spec.name, {
+      failureThreshold,
+      resetTimeoutMs,
+      now: options.now,
+      isFailure: (error) => !isRejectedRequest(error),
+    }),
   }));
 }
 
